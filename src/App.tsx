@@ -12,6 +12,7 @@ import {
   GrokVideoPanel,
 } from "./components";
 import { useSettings, useChat, useSubAgent } from "./hooks";
+import { isSuperGrokReady } from "./features/settings/lib/superGrok";
 import {
   DEFAULT_CHAT_MODEL_ID,
   MODELS,
@@ -286,10 +287,7 @@ function App() {
     return settings.xaiKey || settings.apiKey || xaiBearer || "";
   };
 
-  // SuperGrok mode with a stored session: the backend can resolve the bearer
-  // itself, so panels need not hold a token. Mode alone is not enough — it can
-  // be selected in Settings before signing in.
-  const superGrokReady = settings.authMode === "SUPERGROK_OAUTH" && !!settings.oauthSignedIn;
+  const superGrokReady = isSuperGrokReady(settings);
 
   const getApiKeyForEndpoint = (endpoint: EndpointType): string => {
     switch (endpoint) {
