@@ -36,7 +36,8 @@ export interface UseVoiceAgentReturn {
   transcript: TranscriptEntry[];
   debugLogs: DebugLogEntry[];
   error: string | null;
-  connect: (config: VoiceAgentSessionConfig, sampleRate: number) => Promise<void>;
+  /** Resolves false when the session could not be opened (the error is already surfaced). */
+  connect: (config: VoiceAgentSessionConfig, sampleRate: number) => Promise<boolean>;
   disconnect: () => void;
   sendAudio: (base64Pcm16: string) => void;
   sendText: (text: string) => void;
@@ -285,7 +286,7 @@ export function useVoiceAgent(options: UseVoiceAgentOptions): UseVoiceAgentRetur
     async (config: VoiceAgentSessionConfig, sampleRate: number) => {
       if (!apiKey?.trim() && !isSuperGrok) {
         pushError("xAI API key required. Add it in Settings.");
-        return;
+        return false;
       }
 
       // Tear down any existing session
@@ -346,10 +347,12 @@ export function useVoiceAgent(options: UseVoiceAgentOptions): UseVoiceAgentRetur
         };
 
         wsRef.current = ws;
+        return true;
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         pushError(msg);
         setIsConnected(false);
+        return false;
       }
     },
     [apiKey, isSuperGrok, addLog, handleServerMessage, pushError]

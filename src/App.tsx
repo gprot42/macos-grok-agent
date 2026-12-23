@@ -286,6 +286,11 @@ function App() {
     return settings.xaiKey || settings.apiKey || xaiBearer || "";
   };
 
+  // SuperGrok mode with a stored session: the backend can resolve the bearer
+  // itself, so panels need not hold a token. Mode alone is not enough — it can
+  // be selected in Settings before signing in.
+  const superGrokReady = settings.authMode === "SUPERGROK_OAUTH" && !!settings.oauthSignedIn;
+
   const getApiKeyForEndpoint = (endpoint: EndpointType): string => {
     switch (endpoint) {
       case "openrouter":
@@ -449,7 +454,7 @@ function App() {
           <div className={`flex flex-col flex-1 min-h-0 overflow-hidden ${activeTab === "image" ? "" : "hidden"}`}>
             <ImageGenerator
               apiKey={getXaiCredential()}
-              isSuperGrok={settings.authMode === "SUPERGROK_OAUTH"}
+              isSuperGrok={superGrokReady}
               onGenerateImage={generateImage}
               generatedImages={generatedImages}
               imageCosts={imageCosts}
@@ -481,7 +486,7 @@ function App() {
           <div className={`flex flex-col flex-1 min-h-0 overflow-hidden ${activeTab === "voice" ? "" : "hidden"}`}>
             <VoiceTab
               apiKey={getXaiCredential()}
-              isSuperGrok={settings.authMode === "SUPERGROK_OAUTH"}
+              isSuperGrok={superGrokReady}
               activeProject={activeProject}
             />
           </div>

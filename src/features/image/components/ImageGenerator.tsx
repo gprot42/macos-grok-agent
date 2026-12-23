@@ -1158,6 +1158,34 @@ export function ImageGenerator({
             )}
           </div>
           <div className="flex items-center gap-3">
+            {compactControls && searchMode !== "change-ratio" && totalRefs > 0 && (
+              <span
+                className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-300"
+                title="These images are sent with the prompt. Show options to manage them individually."
+              >
+                {[...(sourceImage ? [sourceImage] : []), ...extraRefs].map((img, index) => (
+                  <img
+                    key={`${img.name}-${index}`}
+                    src={`data:${img.mimeType};base64,${img.data}`}
+                    alt={img.name}
+                    className="h-7 w-7 rounded border theme-border object-cover"
+                  />
+                ))}
+                {totalRefs} reference{totalRefs === 1 ? "" : "s"}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSourceImage(null);
+                    setSourceImageDims(null);
+                    setExtraRefs([]);
+                  }}
+                  className="text-red-500 hover:underline"
+                  aria-label="Remove all reference images"
+                >
+                  Remove
+                </button>
+              </span>
+            )}
             {!apiKey && !isSuperGrok && (
               <span className="text-xs text-amber-600 dark:text-amber-400">
                 ⚠️ xAI API key required

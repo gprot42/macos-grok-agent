@@ -1,6 +1,6 @@
 [package]
 name = "grok-agent"
-version = "0.0.24"
+version = "0.0.25"
 description = "Grok Agent - AI Assistant"
 authors = ["Cortex Team"]
 license = "MIT"

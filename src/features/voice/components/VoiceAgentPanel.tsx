@@ -157,7 +157,7 @@ export function VoiceAgentPanel({ apiKey, isSuperGrok = false }: VoiceAgentPanel
         sendAudio(base64);
       });
 
-      await connect(
+      const connected = await connect(
         {
           modelId,
           voice,
@@ -168,6 +168,8 @@ export function VoiceAgentPanel({ apiKey, isSuperGrok = false }: VoiceAgentPanel
         },
         sampleRate
       );
+      // connect() surfaces its own error instead of throwing; release the mic.
+      if (!connected) stopCapture();
     } catch (e) {
       stopCapture();
       const msg = e instanceof Error ? e.message : String(e);
@@ -201,6 +203,16 @@ export function VoiceAgentPanel({ apiKey, isSuperGrok = false }: VoiceAgentPanel
   }, [textInput, sendText]);
 
   const active = isConnected || status === "connecting";
+
+  // If a session ends on its own (socket dropped, server error), release the mic.
+  const wasActiveRef = useRef(false);
+  useEffect(() => {
+    if (wasActiveRef.current && !active) {
+      stopCapture();
+      stopPlayback();
+    }
+    wasActiveRef.current = active;
+  }, [active, stopCapture, stopPlayback]);
   const levelPct = Math.min(100, Math.round(audioLevel * 300));
 
   return (
